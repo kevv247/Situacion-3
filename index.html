@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller de Arte - Gestión Creativa</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #d35400; /* Terracota */
+            --secondary-color: #2c3e50; /* Azul Profundo */
+            --accent-color: #f39c12; /* Ocre */
+            --bg-color: #fdfaf6; /* Crema suave */
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --shadow: 0 8px 30px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* --- LAYOUT --- */
+        header {
+            background: var(--card-bg);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { color: var(--primary-color); font-size: 1.5rem; font-weight: bold; }
+
+        nav ul { display: flex; list-style: none; gap: 1rem; }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: #b34500; transform: translateY(-2px); }
+        .btn-outline { border: 2px solid var(--primary-color); color: var(--primary-color); background: transparent; }
+        .btn-outline:hover { background: var(--primary-color); color: white; }
+
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+
+        .hidden { display: none !important; }
+
+        /* --- SECCIÓN AUTH --- */
+        .auth-container {
+            max-width: 450px;
+            margin: 4rem auto;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .auth-container h2 { margin-bottom: 1.5rem; color: var(--secondary-color); }
+
+        .form-group { margin-bottom: 1.2rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        /* --- DASHBOARD & TABLAS --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+        .table-container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 1rem; background: #f9f9f9; color: var(--secondary-color); }
+        td { padding: 1rem; border-bottom: 1px solid #eee; }
+
+        .status-v { color: var(--success); font-weight: bold; }
+        .status-x { color: var(--danger); font-weight: bold; }
+
+        /* --- MODALES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-actions { margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem; }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .alert-error { background: #fdeaea; color: var(--danger); border: 1px solid var(--danger); }
+        .alert-success { background: #eafdef; color: var(--success); border: 1px solid var(--success); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🎨 Taller de Arte</div>
+        <nav id="main-nav" class="hidden">
+            <ul>
+                <li><button class="btn btn-outline" onclick="openModal('modal-material')">Agregar Material</button></li>
+                <li><button class="btn btn-outline" onclick="openModal('modal-search')">Ver Información</button></li>
+                <li><button class="btn btn-primary" onclick="logout()">Salir</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- VISTA: AUTENTICACIÓN -->
+        <section id="auth-section">
+            <div class="auth-container" id="login-box">
+                <h2>Iniciar Sesión</h2>
+                <div id="login-alert"></div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Nro de Carnet</label>
+                        <input type="text" id="login-carnet" required placeholder="Ej: 12345">
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="login-pass" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Ingresar</button>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">
+                        ¿No tienes cuenta? <a href="#" onclick="toggleAuth()">Regístrate</a>
+                    </p>
+                </form>
+            </div>
+
+            <div class="auth-container hidden" id="register-box">
+                <h2>Registro de Alumno</h2>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label>Nro de Carnet</label>
+                        <input type="text" id="reg-carnet" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="reg-pass" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Registrarse</button>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">
+                        ¿Ya tienes cuenta? <a href="#" onclick="toggleAuth()">Inicia Sesión</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <!-- VISTA: DASHBOARD PRINCIPAL -->
+        <section id="dashboard-section" class="hidden">
+            <h2 id="welcome-msg" style="margin-bottom: 2rem;"></h2>
+            
+            <div class="dashboard-grid">
+                <!-- Base de Datos Alumnos -->
+                <div class="table-container">
+                    <h3>Base de Datos Alumnos</h3>
+                    <table id="table-alumnos">
+                        <thead>
+                            <tr><th>Carnet</th><th>Email</th></tr>
+                        </thead>
+                        <tbody><!-- JS dinamico --></tbody>
+                    </table>
+                </div>
+
+                <!-- Base de Datos Materiales -->
+                <div class="table-container">
+                    <h3>Base de Datos Materiales</h3>
+                    <table id="table-materiales">
+                        <thead>
+                            <tr><th>Nombre</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody><!-- JS dinamico --></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: AGREGAR MATERIAL -->
+    <div id="modal-material" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Nuevo Material</h3>
+            <p style="margin-bottom: 1rem;">Ingrese el nombre del material para añadirlo al taller.</p>
+            <div class="form-group">
+                <input type="text" id="new-material-name" placeholder="Ej: Pinceles Óleo">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('modal-material')">Cancelar</button>
+                <button class="btn btn-primary" onclick="addMaterial()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BUSCADOR INFORMACIÓN -->
+    <div id="modal-search" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Consultar Alumno</h3>
+            <div class="form-group">
+                <label>Ingrese el nro de carnet</label>
+                <input type="text" id="search-carnet" placeholder="Ej: 12345">
+            </div>
+            <div id="search-result" class="hidden" style="margin-top: 1rem; padding: 1rem; border-top: 1px solid #eee;">
+                <!-- JS dinamico -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal('modal-search')">Cerrar</button>
+                <button class="btn btn-primary" onclick="searchAlumno()">Buscar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA SIMULADA (Base de Datos Visual) ---
+        let usuarios = [
+            { carnet: '101', email: 'ana@arte.com', pass: '123' },
+            { carnet: '102', email: 'pedro@arte.com', pass: '123' }
+        ];
+
+        let materiales = [
+            { nombre: 'Acuarelas Profesionales', disponible: true, asignadoA: '101' },
+            { nombre: 'Caballete de Pino', disponible: false, asignadoA: '102' },
+            { nombre: 'Lienzo 40x60', disponible: true, asignadoA: '101' }
+        ];
+
+        // --- LÓGICA DE NAVEGACIÓN ---
+        function toggleAuth() {
+            document.getElementById('login-box').classList.toggle('hidden');
+            document.getElementById('register-box').classList.toggle('hidden');
+        }
+
+        function showDashboard(user) {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-nav').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            document.getElementById('welcome-msg').innerText = `¡Bienvenido al Taller, ${user.email}!`;
+            renderTables();
+        }
+
+        function logout() {
+            location.reload(); // Reinicia la SPA
+        }
+
+        // --- MANEJO DE FORMULARIOS ---
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const carnet = document.getElementById('login-carnet').value;
+            const pass = document.getElementById('login-pass').value;
+            const alertBox = document.getElementById('login-alert');
+
+            const user = usuarios.find(u => u.carnet === carnet);
+            if (user && user.pass === pass) {
+                showDashboard(user);
+            } else {
+                alertBox.innerHTML = `<div class="alert alert-error">Contraseña incorrecta o usuario no existe</div>`;
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newUser = {
+                carnet: document.getElementById('reg-carnet').value,
+                email: document.getElementById('reg-email').value,
+                pass: document.getElementById('reg-pass').value
+            };
+            usuarios.push(newUser);
+            alert('Registro exitoso. Ahora puedes iniciar sesión.');
+            toggleAuth();
+        });
+
+        // --- GESTIÓN DE TABLAS Y MATERIALES ---
+        function renderTables() {
+            // Tabla Alumnos
+            const alumnoBody = document.querySelector('#table-alumnos tbody');
+            alumnoBody.innerHTML = usuarios.map(u => `
+                <tr><td>${u.carnet}</td><td>${u.email}</td></tr>
+            `).join('');
+
+            // Tabla Materiales
+            const materialBody = document.querySelector('#table-materiales tbody');
+            materialBody.innerHTML = materiales.map(m => `
+                <tr>
+                    <td>${m.nombre}</td>
+                    <td class="${m.disponible ? 'status-v' : 'status-x'}">
+                        ${m.disponible ? 'V (Disponible)' : 'X (No disponible)'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addMaterial() {
+            const input = document.getElementById('new-material-name');
+            if (input.value.trim() === '') return;
+
+            materiales.push({
+                nombre: input.value,
+                disponible: true,
+                asignadoA: null
+            });
+
+            input.value = '';
+            closeModal('modal-material');
+            renderTables();
+        }
+
+        function searchAlumno() {
+            const carnet = document.getElementById('search-carnet').value;
+            const resultBox = document.getElementById('search-result');
+            const alumno = usuarios.find(u => u.carnet === carnet);
+
+            if (alumno) {
+                const mats = materiales.filter(m => m.asignadoA === carnet);
+                let matsHtml = mats.length > 0 
+                    ? `<ul>${mats.map(m => `<li>${m.nombre}</li>`).join('')}</ul>`
+                    : '<p>Sin materiales asociados.</p>';
+                
+                resultBox.innerHTML = `
+                    <h4>Alumno: ${alumno.email} (ID: ${alumno.carnet})</h4>
+                    <p style="margin-top: 0.5rem;"><strong>Materiales Asociados:</strong></p>
+                    ${matsHtml}
+                `;
+            } else {
+                resultBox.innerHTML = `<p class="status-x">No se encontró ningún alumno con ese carnet.</p>`;
+            }
+            resultBox.classList.remove('hidden');
+        }
+
+        // --- MODALES ---
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if(id === 'modal-search') document.getElementById('search-result').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
